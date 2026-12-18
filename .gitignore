@@ -221,5 +221,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local checkpoint 2 model weights and training results
+artifacts/checkpoint2/
 *.pth
 data/
