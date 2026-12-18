@@ -4,9 +4,13 @@ __pycache__/
 *$py.class
 .python-version
 
+.DS_Store
+
 # C extensions
 *.so
-
+notebooks/nikita_ivanov_eda/data/blueberry*
+notebooks/nikita_ivanov_eda/data/peach*
+notebooks/nikita_ivanov_eda/data/paper*
 # Distribution / packaging
 .Python
 build/
@@ -220,3 +224,5 @@ __marimo__/
 
 # Local checkpoint 2 model weights and training results
 artifacts/checkpoint2/
+*.pth
+data/
