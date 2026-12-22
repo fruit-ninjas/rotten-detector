@@ -37,7 +37,7 @@ def scan_md5(root: Path) -> list[list[Path]]:
 def scan_phash(root: Path, threshold: int = 2) -> list[list[Path]]:
     root_images = list(img_path_iterator(root))
     coded: list[tuple[Path, int]] = []
-    
+
     for path in root_images:
         try:
             with path.open("rb") as stream:

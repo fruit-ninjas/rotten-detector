@@ -11,6 +11,7 @@ REQUEST_ID_HEADER = "X-Request-ID"
 def resolve_request_id(raw_value: str | None) -> str:
     return raw_value if raw_value else str(uuid.uuid4())
 
+
 class RequestIdMiddleware:
     def __init__(self, app: ASGIApp) -> None:
         self.app = app
@@ -22,7 +23,7 @@ class RequestIdMiddleware:
 
         incoming = Headers(scope=scope).get(REQUEST_ID_HEADER)
         request_id = resolve_request_id(incoming)
-        
+
         scope.setdefault("state", {})["request_id"] = request_id
         token = request_id_var.set(request_id)
 

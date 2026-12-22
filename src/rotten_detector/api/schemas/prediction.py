@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class PredictionCreate(BaseModel):
@@ -13,6 +13,7 @@ class PredictionCreate(BaseModel):
     confidence: float = Field(ge=0, le=1)
     needs_review: bool
     latency_ms: int = Field(ge=0)
+
 
 class PredictionRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)

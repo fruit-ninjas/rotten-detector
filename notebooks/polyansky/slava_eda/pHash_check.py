@@ -25,8 +25,9 @@ def iter_images(root: Path):
             yield p
 
 
-def find_similar(root: Path, threshold: int = 5, hash_size: int = 8,
-                 follow_symlinks: bool = False):
+def find_similar(
+    root: Path, threshold: int = 5, hash_size: int = 8, follow_symlinks: bool = False
+):
     """
     Ищет похожие изображения по pHash.
 
@@ -76,7 +77,9 @@ def find_similar(root: Path, threshold: int = 5, hash_size: int = 8,
         hi = items[i][1]
         for j in range(i + 1, n):
             hj = items[j][1]
-            if hi - hj <= threshold:  # imagehash поддерживает вычитание -> расстояние Хэмминга
+            if (
+                hi - hj <= threshold
+            ):  # imagehash поддерживает вычитание -> расстояние Хэмминга
                 union(i, j)
 
     # 3. Группируем по корню union-find
@@ -106,8 +109,10 @@ def main():
         sys.exit(1)
 
     print(f"Сканирую: {root.resolve()}")
-    print(f"pHash: hash_size={hash_size} ({hash_size*hash_size} бит), "
-          f"threshold={threshold} (макс. расстояние Хэмминга)\n")
+    print(
+        f"pHash: hash_size={hash_size} ({hash_size * hash_size} бит), "
+        f"threshold={threshold} (макс. расстояние Хэмминга)\n"
+    )
 
     groups, total = find_similar(root, threshold=threshold, hash_size=hash_size)
 
