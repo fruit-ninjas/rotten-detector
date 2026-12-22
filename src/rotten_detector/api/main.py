@@ -11,7 +11,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from rotten_detector.api.config import initialize_settings
 from rotten_detector.api.middleware import RequestIdMiddleware
 from rotten_detector.api.ml import load_model
-from rotten_detector.api.routers import models_router
+from rotten_detector.api.routers import forward_router, models_router
 
 logger = logging.getLogger("rotten_detector")
 
@@ -30,6 +30,7 @@ def create_app() -> FastAPI:
     app = FastAPI(title="Rotten detector", lifespan=lifespan)
     app.add_middleware(RequestIdMiddleware)
     app.include_router(models_router)
+    app.include_router(forward_router)
 
     @app.exception_handler(RequestValidationError)
     async def invalid_request(

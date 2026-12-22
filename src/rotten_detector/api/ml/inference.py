@@ -14,6 +14,7 @@ from rotten_detector.api.ml.loader import LoadedModel
 P = ParamSpec("P")
 
 IMG_SIZE = 224
+REVIEW_THRESHOLD = 0.7
 EVAL_TRANSFORM = transforms.Compose(
     [
         transforms.Resize((IMG_SIZE, IMG_SIZE)),
@@ -30,6 +31,7 @@ class InferenceResult:
     product: str | None
     state: str | None
     confidence: float
+    needs_review: bool
     latency_ms: int
 
 
@@ -79,5 +81,6 @@ def predict(loaded: LoadedModel, image: Image.Image | bytes) -> InferenceResult:
         product=product,
         state=state,
         confidence=confidence,
+        needs_review=confidence < REVIEW_THRESHOLD,
         latency_ms=0,
     )
