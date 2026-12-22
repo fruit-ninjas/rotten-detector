@@ -56,7 +56,7 @@ make serve
 
 `make db` поднимает Postgres в Docker Compose и ждёт, пока база станет healthy. Если порт `5432` уже занят, контейнер не стартует.
 
-`make migrate` накатывает миграции Alembic и берёт `DATABASE_URL` из окружения или из `.env`.
+`make migrate` накатывает все миграции Alembic и берёт `DATABASE_URL` из окружения или из `.env`. `make rollback` откатывает все миграции и удаляет таблицу `predictions`.
 
 `make serve` запускает API на `http://127.0.0.1:8000`. Документация: `http://127.0.0.1:8000/docs`. Первый старт скачивает веса с Hugging Face, поэтому нужен интернет.
 

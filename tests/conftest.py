@@ -46,8 +46,8 @@ class FixedLogitsModel(nn.Module):
 
 
 class SavedPrediction:
-    def __init__(self, data: PredictionCreate) -> None:
-        self.id = 1
+    def __init__(self, data: PredictionCreate, row_id: int) -> None:
+        self.id = row_id
         self.image_name = data.image_name
         self.image_md5 = data.image_md5
         self.created_at = datetime.now(UTC)
@@ -62,11 +62,18 @@ class SavedPrediction:
 
 class FakePredictionRepository:
     def __init__(self) -> None:
-        self.saved: list[PredictionCreate] = []
+        self.saved: list[SavedPrediction] = []
+
+    def get_by_image_md5(self, image_md5: str) -> SavedPrediction | None:
+        matches = [row for row in self.saved if row.image_md5 == image_md5]
+        if not matches:
+            return None
+        return max(matches, key=lambda row: (row.created_at, row.id))
 
     def save_prediction(self, data: PredictionCreate) -> SavedPrediction:
-        self.saved.append(data)
-        return SavedPrediction(data)
+        row = SavedPrediction(data, row_id=len(self.saved) + 1)
+        self.saved.append(row)
+        return row
 
 
 def make_loaded_model(logits: torch.Tensor | None = None) -> LoadedModel:

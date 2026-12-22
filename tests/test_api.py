@@ -52,6 +52,27 @@ def test_forward_saves_prediction(
     assert saved.label == payload["label"]
 
 
+def test_forward_returns_existing_md5(
+    client: TestClient,
+    fake_repository,
+    image_bytes: bytes,
+) -> None:
+    first = client.post(
+        "/forward",
+        files={"file": ("banana.jpg", image_bytes, "image/jpeg")},
+    )
+    second = client.post(
+        "/forward",
+        files={"file": ("other-name.jpg", image_bytes, "image/jpeg")},
+    )
+    assert first.status_code == 200
+    assert second.status_code == 200
+    assert second.json()["id"] == first.json()["id"]
+    assert second.json()["image_md5"] == first.json()["image_md5"]
+    assert second.json()["image_name"] == "banana.jpg"
+    assert len(fake_repository.saved) == 1
+
+
 def test_forward_missing_file(client: TestClient) -> None:
     response = client.post("/forward")
     assert response.status_code == 422

@@ -27,6 +27,10 @@ async def forward(
         raise HTTPException(status_code=422, detail="image is empty")
 
     image_md5 = hashlib.md5(image_bytes).hexdigest()
+    existing = repository.get_by_image_md5(image_md5)
+    if existing is not None:
+        return PredictionRead.model_validate(existing)
+
     try:
         result = predict(loaded, image_bytes)
     except (UnidentifiedImageError, OSError) as exc:
