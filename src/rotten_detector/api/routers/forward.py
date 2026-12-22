@@ -20,17 +20,17 @@ async def forward(
 ) -> PredictionRead:
     image_name = file.filename
     if not image_name:
-        raise HTTPException(status_code=400, detail="image name is required")
+        raise HTTPException(status_code=422, detail="image name is required")
 
     image_bytes = await file.read()
     if not image_bytes:
-        raise HTTPException(status_code=400, detail="image is empty")
+        raise HTTPException(status_code=422, detail="image is empty")
 
     image_md5 = hashlib.md5(image_bytes).hexdigest()
     try:
         result = predict(loaded, image_bytes)
     except (UnidentifiedImageError, OSError) as exc:
-        raise HTTPException(status_code=400, detail="invalid image") from exc
+        raise HTTPException(status_code=422, detail="invalid image") from exc
 
     row = repository.save_prediction(
         PredictionCreate(

@@ -62,5 +62,5 @@ def test_forward_invalid_image(client: TestClient) -> None:
         "/forward",
         files={"file": ("broken.jpg", b"not-an-image", "image/jpeg")},
     )
-    assert response.status_code == 400
+    assert response.status_code == 422
     assert response.json()["detail"] == "invalid image"
