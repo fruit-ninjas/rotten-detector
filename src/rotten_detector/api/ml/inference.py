@@ -1,12 +1,17 @@
 import time
-from dataclasses import dataclass
+from collections.abc import Callable
+from dataclasses import dataclass, replace
+from functools import wraps
 from io import BytesIO
+from typing import ParamSpec
 
 import torch
 from PIL import Image
 from torchvision import transforms
 
 from rotten_detector.api.ml.loader import LoadedModel
+
+P = ParamSpec("P")
 
 IMG_SIZE = 224
 EVAL_TRANSFORM = transforms.Compose(
@@ -42,8 +47,21 @@ def open_image(image: Image.Image | bytes) -> Image.Image:
     return image.convert("RGB")
 
 
+def measure_latency(
+    func: Callable[P, InferenceResult],
+) -> Callable[P, InferenceResult]:
+    @wraps(func)
+    def wrapper(*args: P.args, **kwargs: P.kwargs) -> InferenceResult:
+        started = time.perf_counter()
+        result = func(*args, **kwargs)
+        latency_ms = int((time.perf_counter() - started) * 1000)
+        return replace(result, latency_ms=latency_ms)
+
+    return wrapper
+
+
+@measure_latency
 def predict(loaded: LoadedModel, image: Image.Image | bytes) -> InferenceResult:
-    started = time.perf_counter()
     tensor = EVAL_TRANSFORM(open_image(image)).unsqueeze(0).to(loaded.device)
 
     with torch.no_grad():
@@ -54,13 +72,12 @@ def predict(loaded: LoadedModel, image: Image.Image | bytes) -> InferenceResult:
 
     label = loaded.classes[index]
     product, state = split_label(label)
-    latency_ms = int((time.perf_counter() - started) * 1000)
-    
+
     return InferenceResult(
         model_name=loaded.name,
         label=label,
         product=product,
         state=state,
         confidence=confidence,
-        latency_ms=latency_ms,
+        latency_ms=0,
     )
