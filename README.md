@@ -39,13 +39,40 @@
 
 Требования: [docs/requirements/checkpoint-4-fastapi.md](docs/requirements/checkpoint-4-fastapi.md). Отчёт: [docs/reports/checkpoint-4-fastapi.md](docs/reports/checkpoint-4-fastapi.md).
 
-## Миграции
+## Запуск
 
-Из каталога `rotten-detector`:
+Команды ниже выполняются из каталога `rotten-detector`.
+
+Нужны docker-compose, [`uv`](https://docs.astral.sh/uv/) и Python 3.12 или новее.
 
 ```bash
-docker compose up -d
-uv run rotten-migrate
+make setup
+make db
+make migrate
+make serve
 ```
 
-Postgres поднимаем отдельно. `rotten-migrate` только накатывает миграции Alembic и берёт `DATABASE_URL` из окружения или из `.env`.
+`make setup` ставит зависимости и копирует `.env.example` в `.env`, если файла ещё нет. Существующий `.env` не перезаписывается.
+
+`make db` поднимает Postgres в Docker Compose и ждёт, пока база станет healthy. Если порт `5432` уже занят, контейнер не стартует.
+
+`make migrate` накатывает миграции Alembic и берёт `DATABASE_URL` из окружения или из `.env`.
+
+`make serve` запускает API на `http://127.0.0.1:8000`. Документация: `http://127.0.0.1:8000/docs`. Первый старт скачивает веса с Hugging Face, поэтому нужен интернет.
+
+Проверка:
+
+```bash
+curl http://127.0.0.1:8000/models
+curl -X POST http://127.0.0.1:8000/forward -F "file=@/path/to/photo.jpg"
+```
+
+Линтинг, проверка типов и тесты:
+
+```bash
+make lint
+```
+
+Тесты входят в `make lint` и Postgres не требуют.
+
+Список команд: `make help`.
