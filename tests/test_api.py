@@ -54,7 +54,7 @@ def test_forward_saves_prediction(
 
 def test_forward_missing_file(client: TestClient) -> None:
     response = client.post("/forward")
-    assert response.status_code == 400
+    assert response.status_code == 422
 
 
 def test_forward_invalid_image(client: TestClient) -> None:

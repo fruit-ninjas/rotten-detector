@@ -13,31 +13,31 @@
 
 Как это должно работать: сотрудник магазина фотографирует этикетку, палету и продукцию. Система смотрит снимки одного обращения вместе. Если уверенность в оценке не ниже порога, она сама принимает решение о браке и списании. Если уверенность ниже порога, обращение уходит операционисту департамента качества. Порог пока не определён.
 
-Подробная постановка задачи: [docs/checkpoint-1-task.md](docs/checkpoint-1-task.md).
+Подробная постановка задачи: [docs/reports/checkpoint-1-task.md](docs/reports/checkpoint-1-task.md).
 
 ## Чекпойнт 1. Постановка задачи
 
 Зафиксировали целевой процесс приёмки, роли магазина, системы и операциониста, правила оценки видимых дефектов и план работ.
 
-Подробности: [docs/checkpoint-1-task.md](docs/checkpoint-1-task.md).
+Подробности: [docs/reports/checkpoint-1-task.md](docs/reports/checkpoint-1-task.md).
 
 ## Чекпойнт 2. EDA
 
 Разобрали фотографии восьми продуктов, проверили повторы по MD5 и pHash и собрали 17 классов: вид продукта вместе с состоянием либо класс «остальное».
 
-Подробности: [docs/checkpoint-2-eda.md](docs/checkpoint-2-eda.md).
+Требования: [docs/requirements/checkpoint-2-eda.md](docs/requirements/checkpoint-2-eda.md). Отчёт: [docs/reports/checkpoint-2-eda.md](docs/reports/checkpoint-2-eda.md).
 
 ## Чекпойнт 3. Baseline
 
 Сравнили VGG11-BN, ResNet18 и AlexNet. Главная метрика — macro-F1. На тесте лучший F1 у VGG11-BN — 0.749, у ResNet18 — 0.739, у AlexNet — 0.687. Для дальнейшей работы перспективнее ResNet: метрики близки к VGG, а параметров заметно меньше.
 
-Подробности: [docs/checkpoint-3-baseline.md](docs/checkpoint-3-baseline.md).
+Требования: [docs/requirements/checkpoint-3-baseline.md](docs/requirements/checkpoint-3-baseline.md). Отчёт: [docs/reports/checkpoint-3-baseline.md](docs/reports/checkpoint-3-baseline.md).
 
 ## Чекпойнт 4. Сервис FastAPI
 
 Делаем сервис распознавания фото: предсказание, история в Postgres, список моделей, JWT для удаления истории и запуск через Docker Compose. Иванов делает каркас, модель и миграцию, Саватеев — историю, Полянский — авторизацию и сборку.
 
-Подробности: [docs/checkpoint-4-fastapi.md](docs/checkpoint-4-fastapi.md).
+Требования: [docs/requirements/checkpoint-4-fastapi.md](docs/requirements/checkpoint-4-fastapi.md). Отчёт: [docs/reports/checkpoint-4-fastapi.md](docs/reports/checkpoint-4-fastapi.md).
 
 ## Миграции
 

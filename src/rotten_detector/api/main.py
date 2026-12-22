@@ -3,13 +3,13 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
-from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import ValidationError
 from sqlalchemy.exc import SQLAlchemyError
 
 from rotten_detector.api.config import initialize_settings
-from rotten_detector.api.middleware import RequestIdMiddleware
+from rotten_detector.api.logging import setup_logging
+from rotten_detector.api.middleware import AccessLogMiddleware, RequestIdMiddleware
 from rotten_detector.api.ml import load_model
 from rotten_detector.api.routers import forward_router, models_router
 
@@ -26,22 +26,16 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 
 def create_app() -> FastAPI:
-    logging.basicConfig(level=logging.INFO)
+    setup_logging()
     app = FastAPI(title="Rotten detector", lifespan=lifespan)
+    app.add_middleware(AccessLogMiddleware)
     app.add_middleware(RequestIdMiddleware)
     app.include_router(models_router)
     app.include_router(forward_router)
 
-    @app.exception_handler(RequestValidationError)
-    async def invalid_request(
-        _request: Request,
-        exc: RequestValidationError,
-    ) -> JSONResponse:
-        return JSONResponse(status_code=400, content={"detail": exc.errors()})
-
     @app.exception_handler(ValidationError)
     async def invalid_data(_request: Request, exc: ValidationError) -> JSONResponse:
-        return JSONResponse(status_code=400, content={"detail": exc.errors()})
+        return JSONResponse(status_code=422, content={"detail": exc.errors()})
 
     @app.exception_handler(SQLAlchemyError)
     async def database_error(_request: Request, exc: SQLAlchemyError) -> JSONResponse:
