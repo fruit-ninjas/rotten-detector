@@ -6,12 +6,23 @@ readme = "README.md"
 authors = [{ name = "robotomize", email = "robotomize@gmail.com" }]
 requires-python = ">=3.12"
 dependencies = [
+    "alembic>=1.20.1",
+    "fastapi>=0.168.4",
+    "huggingface-hub>=2.8.0",
     "imagehash>=4.3.2",
+    "pillow>=13.0.0",
+    "psycopg[binary]>=3.3.10",
+    "pydantic-settings>=2.16.4",
+    "sqlalchemy>=2.1.10",
+    "torch>=2.16.0",
+    "torchvision>=0.29.2",
+    "uvicorn>=0.58.0",
 ]
 
 [project.scripts]
 rotten-detector = "rotten_detector:main"
 rotten-dedup = "rotten_detector.cli.dedup:main"
+rotten-migrate = "rotten_detector.cli.migrate:main"
 
 [build-system]
 requires = ["uv_build>=0.13.0,<0.14.0"]
@@ -28,7 +39,8 @@ strict = true
 python_version = "3.12"
 mypy_path = "src"
 packages = ["rotten_detector"]
+plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]
-module = ["imagehash", "PIL"]
+module = ["imagehash", "PIL", "torch", "torchvision", "huggingface_hub"]
 ignore_missing_imports = true
