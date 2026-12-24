@@ -3,6 +3,16 @@ from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field
 
 
+class HistoryQuery(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    limit: int = Field(default=20, ge=1, le=100, description="Размер страницы")
+    offset: int = Field(default=0, ge=0, le=2**63 - 1, description="Пропустить записей")
+    product: str | None = Field(
+        default=None, min_length=1, max_length=64, description="Код товара из /forward"
+    )
+
+
 class PredictionCreate(BaseModel):
     image_name: str = Field(min_length=1, max_length=512)
     image_md5: str = Field(min_length=32, max_length=32)

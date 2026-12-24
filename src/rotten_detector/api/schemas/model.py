@@ -1,6 +1,11 @@
 from pydantic import BaseModel
 
 
+class InfoResponse(BaseModel):
+    description: str
+    active_model: str
+
+
 class ModelInfo(BaseModel):
     name: str
     weights_file: str

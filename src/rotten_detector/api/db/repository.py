@@ -1,4 +1,6 @@
-from sqlalchemy import select
+from collections.abc import Sequence
+
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from rotten_detector.api.db.models import Prediction
@@ -17,6 +19,22 @@ class PredictionRepository:
             .limit(1)
         )
         return self.session.scalars(statement).first()
+
+    def list_predictions(
+        self, *, limit: int, offset: int, product: str | None = None
+    ) -> Sequence[Prediction]:
+        statement = select(Prediction)
+        if product is not None:
+            statement = statement.where(Prediction.product == product)
+        statement = (
+            statement.order_by(Prediction.created_at.desc(), Prediction.id.desc())
+            .limit(limit)
+            .offset(offset)
+        )
+        return self.session.scalars(statement).all()
+
+    def clear_history(self) -> None:
+        self.session.execute(delete(Prediction))
 
     def save_prediction(self, data: PredictionCreate) -> Prediction:
         row = Prediction(

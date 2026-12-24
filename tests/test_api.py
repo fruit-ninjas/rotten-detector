@@ -1,6 +1,16 @@
 import hashlib
+from dataclasses import replace
 
 from fastapi.testclient import TestClient
+
+
+def test_info_describes_active_model(client: TestClient) -> None:
+    model = client.app.state.model
+    client.app.state.model = replace(model, name="alexnet")
+    response = client.get("/info")
+    assert response.status_code == 200
+    assert response.json()["description"]
+    assert response.json()["active_model"] == "alexnet"
 
 
 def test_list_models(client: TestClient) -> None:
