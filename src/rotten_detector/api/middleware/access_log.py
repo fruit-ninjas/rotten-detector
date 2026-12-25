@@ -4,6 +4,7 @@ import time
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from rotten_detector.api.context import get_request_id
+from rotten_detector.api.metrics import registry
 
 logger = logging.getLogger("rotten_detector")
 
@@ -32,6 +33,8 @@ class AccessLogMiddleware:
             client = scope.get("client")
             client_ip = client[0] if client else ""
             query = scope.get("query_string", b"")
+            duration_ms = int((time.perf_counter() - started) * 1000)
+            registry.record(scope.get("path", ""), duration_ms)
             logger.info(
                 "request",
                 extra={
@@ -40,7 +43,7 @@ class AccessLogMiddleware:
                     "path": scope.get("path", ""),
                     "query": query.decode("latin-1"),
                     "status_code": status_code,
-                    "duration_ms": int((time.perf_counter() - started) * 1000),
+                    "duration_ms": duration_ms,
                     "client_ip": client_ip,
                 },
             )

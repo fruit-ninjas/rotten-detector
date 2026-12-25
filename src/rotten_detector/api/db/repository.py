@@ -1,6 +1,6 @@
 from collections.abc import Sequence
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, select, text
 from sqlalchemy.orm import Session
 
 from rotten_detector.api.db.models import Prediction
@@ -54,3 +54,10 @@ class PredictionRepository:
         self.session.refresh(row)
 
         return row
+
+    def ping(self) -> bool:
+        try:
+            self.session.execute(text("SELECT 1"))
+            return True
+        except Exception:
+            return False

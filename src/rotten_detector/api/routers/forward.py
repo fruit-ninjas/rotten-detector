@@ -5,14 +5,27 @@ from fastapi import APIRouter, Depends, HTTPException, UploadFile
 from PIL import UnidentifiedImageError
 
 from rotten_detector.api.db.repository import PredictionRepository
-from rotten_detector.api.deps import get_loaded_model, get_prediction_repository
+from rotten_detector.api.deps import (
+    get_loaded_model,
+    get_prediction_repository,
+    require_admin,
+)
 from rotten_detector.api.ml import LoadedModel, predict
 from rotten_detector.api.schemas.prediction import PredictionCreate, PredictionRead
 
 router = APIRouter()
 
 
-@router.post("/forward", response_model=PredictionRead)
+@router.post(
+    "/forward",
+    response_model=PredictionRead,
+    dependencies=[Depends(require_admin)],
+    summary="Предсказание по изображению (только для администратора)",
+    responses={
+        401: {"description": "Требуется авторизация"},
+        403: {"description": "Требуются права администратора"},
+    },
+)
 async def forward(
     file: UploadFile,
     loaded: Annotated[LoadedModel, Depends(get_loaded_model)],

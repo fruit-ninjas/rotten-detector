@@ -12,10 +12,13 @@ from rotten_detector.api.logging import setup_logging
 from rotten_detector.api.middleware import AccessLogMiddleware, RequestIdMiddleware
 from rotten_detector.api.ml import load_model
 from rotten_detector.api.routers import (
+    auth_router,
     forward_router,
+    health_router,
     history_router,
     info_router,
     models_router,
+    stats_router,
 )
 
 logger = logging.getLogger("rotten_detector")
@@ -35,10 +38,13 @@ def create_app() -> FastAPI:
     app = FastAPI(title="Rotten detector", lifespan=lifespan)
     app.add_middleware(AccessLogMiddleware)
     app.add_middleware(RequestIdMiddleware)
+    app.include_router(auth_router)
     app.include_router(models_router)
     app.include_router(forward_router)
     app.include_router(info_router)
     app.include_router(history_router)
+    app.include_router(stats_router)
+    app.include_router(health_router)
 
     @app.exception_handler(ValidationError)
     async def invalid_data(_request: Request, exc: ValidationError) -> JSONResponse:

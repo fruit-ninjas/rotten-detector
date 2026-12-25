@@ -61,7 +61,28 @@ def test_history_filters_before_pagination(history_client: TestClient) -> None:
 
 @pytest.mark.parametrize("query", ["limit=0", "limit=101", "offset=-1", "product=%20"])
 def test_invalid_history_query(client: TestClient, query: str) -> None:
-    assert client.get(f"/history?{query}").status_code == 422
+    response = client.get(f"/history?{query}")
+    assert response.status_code == 422
+    detail = response.json()["detail"]
+    assert isinstance(detail, list)
+    error = detail[0]
+    assert error["loc"][0] == "query"
+    assert error["msg"]
+
+
+def test_invalid_history_query_error_types(client: TestClient) -> None:
+    cases = {
+        "limit=0": "greater_than_equal",
+        "limit=101": "less_than_equal",
+        "offset=-1": "greater_than_equal",
+    }
+    for query, expected_type in cases.items():
+        detail = client.get(f"/history?{query}").json()["detail"]
+        assert detail[0]["type"] == expected_type, query
+
+    blank = client.get("/history?product=%20").json()["detail"][0]
+    assert blank["type"] == "string_too_short"
+    assert blank["loc"] == ["query", "product"]
 
 
 def test_delete_history_requires_admin(history_client: TestClient) -> None:

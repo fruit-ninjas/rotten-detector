@@ -1,4 +1,4 @@
-.PHONY: help setup db migrate rollback serve lint
+.PHONY: help setup db migrate rollback serve api lint
 
 help:
 	@echo "make setup     install dependencies and create .env if missing"
@@ -6,6 +6,7 @@ help:
 	@echo "make migrate   apply all Alembic migrations"
 	@echo "make rollback  roll back all Alembic migrations"
 	@echo "make serve     start the API on http://127.0.0.1:8000"
+	@echo "make api       build image and start the API in Docker"
 	@echo "make lint      run ruff, mypy, pytest and pre-commit"
 
 setup:
@@ -26,3 +27,6 @@ serve:
 
 lint:
 	bash scripts/lint.sh
+
+api:
+	docker compose up -d --build --wait api

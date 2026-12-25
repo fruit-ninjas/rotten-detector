@@ -75,6 +75,21 @@ class FakePredictionRepository:
         self.saved.append(row)
         return row
 
+    def list_predictions(
+        self,
+        limit: int,
+        offset: int,
+        product: str | None = None,
+    ) -> list[SavedPrediction]:
+        rows = [row for row in reversed(self.saved) if product in (None, row.product)]
+        return rows[offset : offset + limit]
+
+    def clear_history(self) -> None:
+        self.saved.clear()
+
+    def ping(self) -> bool:
+        return True
+
 
 def make_loaded_model(logits: torch.Tensor | None = None) -> LoadedModel:
     if logits is None:
@@ -118,6 +133,16 @@ def fake_repository() -> FakePredictionRepository:
 
 
 @pytest.fixture
+def admin_auth(client: TestClient) -> dict[str, str]:
+    response = client.post(
+        "/auth/token",
+        json={"login": "admin", "password": "admin-secret"},
+    )
+    assert response.status_code == 200
+    return {"Authorization": f"Bearer {response.json()['access_token']}"}
+
+
+@pytest.fixture
 def client(
     monkeypatch: pytest.MonkeyPatch,
     fake_repository: FakePredictionRepository,
@@ -126,6 +151,12 @@ def client(
         "DATABASE_URL",
         "postgresql+psycopg://test:test@localhost:5432/test",
     )
+    monkeypatch.setenv("ADMIN_USERNAME", "admin")
+    monkeypatch.setenv("ADMIN_PASSWORD", "admin-secret")
+    monkeypatch.setenv("VIEWER_USERNAME", "viewer")
+    monkeypatch.setenv("VIEWER_PASSWORD", "viewer-secret")
+    monkeypatch.setenv("JWT_SECRET", "test-secret")
+    monkeypatch.setenv("JWT_EXPIRE_MINUTES", "5")
     initialize_settings.cache_clear()
 
     def fake_load_model(_settings: Any) -> LoadedModel:

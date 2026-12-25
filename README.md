@@ -64,7 +64,47 @@ make serve
 
 ```bash
 curl http://127.0.0.1:8000/models
-curl -X POST http://127.0.0.1:8000/forward -F "file=@/path/to/photo.jpg"
+```
+
+Получение JWT-токена (логин и пароль берутся из `ADMIN_USERNAME`/`ADMIN_PASSWORD` или `VIEWER_USERNAME`/`VIEWER_PASSWORD` в `.env`):
+
+```bash
+curl -X POST http://127.0.0.1:8000/auth/token \
+  -H "Content-Type: application/json" \
+  -d '{"login": "<username>", "password": "<password>"}'
+```
+
+Ответ содержит токен: `{"access_token": "...", "token_type": "bearer"}`.
+
+`/forward` и очистка истории доступны только администратору — запросы с токеном:
+
+```bash
+curl -X POST http://127.0.0.1:8000/forward \
+  -H "Authorization: Bearer <access_token>" \
+  -F "file=@/path/to/photo.jpg"
+
+curl -X DELETE http://127.0.0.1:8000/history \
+  -H "Authorization: Bearer <access_token>"
+```
+
+Read-only эндпоинты (`/history`, `/stats`, `/models`, `/info`, `/health`) работают без токена.
+
+### Запуск всего сервиса через Docker Compose
+
+Альтернатива ручному запуску: база, миграции и API поднимаются одной командой. Логин/пароли и `JWT_SECRET` берутся из `.env`.
+
+```bash
+cp .env.example .env   # при необходимости заполнить ADMIN_PASSWORD, VIEWER_PASSWORD, JWT_SECRET
+make api               # то же, что docker compose up -d --build --wait api
+```
+
+Порядок сервисов: `db` (Postgres) → `migrate` (Alembic, завершится после наката) → `api` (uvicorn на `http://127.0.0.1:8000`). Веса модели кэшируются в томе `hf-cache`, поэтому скачиваются только при первом старте.
+
+Проверка и остановка:
+
+```bash
+curl http://127.0.0.1:8000/health
+docker compose down    # volumes сохраняются
 ```
 
 Линтинг, проверка типов и тесты:

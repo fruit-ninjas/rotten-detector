@@ -3,7 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 
 from rotten_detector.api.db.repository import PredictionRepository
-from rotten_detector.api.deps import get_prediction_repository, require_admin
+from rotten_detector.api.deps import get_prediction_repository, require_admin  # noqa: F401
 from rotten_detector.api.schemas.prediction import HistoryQuery, PredictionRead
 
 router = APIRouter()

@@ -1,3 +1,5 @@
+from typing import Literal
+
 from pydantic import BaseModel
 
 
@@ -18,3 +20,9 @@ class ModelsResponse(BaseModel):
     device: str
     classes: list[str]
     models: list[ModelInfo]
+
+
+class HealthResponse(BaseModel):
+    status: Literal["ok", "degraded"]
+    active_model: str
+    database: bool

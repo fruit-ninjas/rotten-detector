@@ -46,7 +46,7 @@ class JsonFormatter(logging.Formatter):
         for key, value in record.__dict__.items():
             if key not in RESERVED_RECORD_FIELDS and key not in payload:
                 payload[key] = value
-                
+
         if record.exc_info:
             payload["exception"] = self.formatException(record.exc_info)
         return json.dumps(payload, default=str)
