@@ -1,7 +1,6 @@
 import threading
 from collections import defaultdict, deque
 
-
 _WINDOW = 10_000
 
 
