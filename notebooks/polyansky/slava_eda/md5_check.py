@@ -70,7 +70,9 @@ def main():
     print(f"Групп дубликатов: {len(duplicates)}")
     print(f"Лишних копий (сверх одного экземпляра в группе): {dup_files}\n")
 
-    for i, (digest, paths) in enumerate(sorted(duplicates.items(), key=lambda kv: -len(kv[1])), 1):
+    for i, (digest, paths) in enumerate(
+        sorted(duplicates.items(), key=lambda kv: -len(kv[1])), 1
+    ):
         print(f"=== Группа {i} (md5={digest}, файлов={len(paths)}) ===")
         for p in sorted(paths):
             print(f"  {p}")

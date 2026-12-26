@@ -24,17 +24,17 @@ def group_by(items: Iterable[tuple[Path, int]], threshold: int) -> list[list[Pat
             for group in groups
             if any(hamming(digest, other) <= threshold for _, other in group)
         ]
-        
+
         if not close:
             groups.append([(item, digest)])
             continue
-        
+
         merged = [(item, digest)]
-        
+
         for group in close:
             merged.extend(group)
             groups.remove(group)
 
         groups.append(merged)
-        
+
     return [[item for item, _ in group] for group in groups if len(group) > 1]

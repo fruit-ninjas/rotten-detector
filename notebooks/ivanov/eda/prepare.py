@@ -195,8 +195,12 @@ def cosine_table(rows, vectors):
         accepted = vectors[part.index[part["label"] == "accepted"].to_numpy()]
         declined = vectors[part.index[part["label"] == "declined"].to_numpy()]
         blocks = {
-            "within_accepted": cosine_similarity(accepted)[np.triu_indices(len(accepted), k=1)],
-            "within_declined": cosine_similarity(declined)[np.triu_indices(len(declined), k=1)],
+            "within_accepted": cosine_similarity(accepted)[
+                np.triu_indices(len(accepted), k=1)
+            ],
+            "within_declined": cosine_similarity(declined)[
+                np.triu_indices(len(declined), k=1)
+            ],
             "accepted_vs_declined": cosine_similarity(accepted, declined).ravel(),
         }
 
@@ -248,7 +252,7 @@ def main():
     pd.DataFrame(both_labels(rows)).to_csv(DATA / "conflicts.csv", index=False)
 
     cosine.to_csv(DATA / "cosine.csv", index=False)
-    
+
     print("сохранено в", DATA)
 
 

@@ -4,9 +4,15 @@ import shutil
 from pathlib import Path
 
 LIMIT = 2000
-def collect_and_copy(src_root: str, dst_root: str, count: int = 4,
-                     seed: int | None = None,
-                     image_exts=(".jpg", ".jpeg", ".png", ".bmp", ".gif", ".webp", ".tiff")):
+
+
+def collect_and_copy(
+    src_root: str,
+    dst_root: str,
+    count: int = 4,
+    seed: int | None = None,
+    image_exts=(".jpg", ".jpeg", ".png", ".bmp", ".gif", ".webp", ".tiff"),
+):
     """
     Обходит все поддиректории src_root. В каждой поддиректории, где есть изображения,
     случайно выбирает до `count` изображений и копирует в dst_root с именем
@@ -72,11 +78,13 @@ def collect_and_copy(src_root: str, dst_root: str, count: int = 4,
 
 
 if __name__ == "__main__":
-    SRC = "good_pomidor/images"        # <-- укажите путь с исходными директориями
-    DST = "pomidor/good/"   # <-- укажите куда копировать
-    COUNT = 1                     # сколько изображений брать из каждой директории
+    SRC = "good_pomidor/images"  # <-- укажите путь с исходными директориями
+    DST = "pomidor/good/"  # <-- укажите куда копировать
+    COUNT = 1  # сколько изображений брать из каждой директории
 
-    print('Из: ', SRC)
-    print('В: ', DST)
+    print("Из: ", SRC)
+    print("В: ", DST)
     a = input()
-    collect_and_copy(SRC, DST, count=COUNT, seed=42)  # seed можно убрать для настоящей случайности
+    collect_and_copy(
+        SRC, DST, count=COUNT, seed=42
+    )  # seed можно убрать для настоящей случайности

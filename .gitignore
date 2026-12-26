@@ -5,7 +5,7 @@ __pycache__/
 .python-version
 
 .DS_Store
-
+fixtures/
 # C extensions
 *.so
 notebooks/nikita_ivanov_eda/data/blueberry*
