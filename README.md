@@ -48,7 +48,7 @@
 ```bash
 make setup
 make db
-make migrate
+make migrate-up
 make serve
 ```
 
@@ -56,7 +56,7 @@ make serve
 
 `make db` поднимает Postgres в Docker Compose и ждёт, пока база станет healthy. Если порт `5432` уже занят, контейнер не стартует.
 
-`make migrate` накатывает все миграции Alembic и берёт `DATABASE_URL` из окружения или из `.env`. `make rollback` откатывает все миграции и удаляет таблицу `predictions`.
+`make migrate-up` накатывает все миграции Alembic и берёт `DATABASE_URL` из окружения или из `.env`. `make migrate-down` откатывает последнюю ревизию. `make migrate-create MSG="..."` создаёт новую ревизию через autogenerate.
 
 `make serve` запускает API на `http://127.0.0.1:8000`. Документация: `http://127.0.0.1:8000/docs`. Первый старт скачивает веса с Hugging Face, поэтому нужен интернет.
 
@@ -107,12 +107,34 @@ curl http://127.0.0.1:8000/health
 docker compose down    # volumes сохраняются
 ```
 
-Линтинг, проверка типов и тесты:
+Линтинг и проверка типов:
 
 ```bash
 make lint
 ```
 
-Тесты входят в `make lint` и Postgres не требуют.
+Тесты:
+
+```bash
+make test
+```
+
+`make test` запускает pytest и Postgres не требует.
 
 Список команд: `make help`.
+
+### CI в GitHub Actions
+
+Workflow `.github/workflows/ci.yml` на любой ветке и на pull request параллельно гоняет `make lint` и `make test`, затем собирает Docker-образ. В GHCR образ уходит только с `main` и с git tag версии:
+
+- push в `main` публикует `latest` и тег коммита
+- git tag версии публикует Docker tag с этой версией
+
+```text
+ghcr.io/fruit-ninjas/rotten-detector:<commit-sha>
+ghcr.io/fruit-ninjas/rotten-detector:latest
+ghcr.io/fruit-ninjas/rotten-detector:0.1.0
+ghcr.io/fruit-ninjas/rotten-detector:v0.1.0
+```
+
+Образ публикуется в GitHub Container Registry через `GITHUB_TOKEN`, отдельные секреты Docker Hub не нужны.

@@ -10,7 +10,14 @@ from rotten_detector.api.schemas.model import HealthResponse
 router = APIRouter()
 
 
-@router.get("/health", summary="Здоровье сервиса")
+@router.get(
+    "/health",
+    summary="Проверка готовности сервиса",
+    description=(
+        "Показывает, загружена ли модель и отвечает ли база. "
+        "Если база недоступна, status будет degraded."
+    ),
+)
 def get_health(
     loaded: Annotated[LoadedModel, Depends(get_loaded_model)],
     repository: Annotated[PredictionRepository, Depends(get_prediction_repository)],

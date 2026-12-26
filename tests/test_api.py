@@ -184,7 +184,6 @@ def test_forward_low_confidence_needs_review(
 
 
 def test_forward_no_filename(client: TestClient, admin_auth: dict[str, str]) -> None:
-    # FastAPI отклоняет файл без имени ещё на этапе валидации UploadFile
     response = client.post(
         "/forward",
         files={"file": (None, b"whatever", "image/jpeg")},

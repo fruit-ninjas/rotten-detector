@@ -24,7 +24,6 @@ dependencies = [
 [project.scripts]
 rotten-detector = "rotten_detector:main"
 rotten-dedup = "rotten_detector.cli.dedup:main"
-rotten-migrate = "rotten_detector.cli.migrate:main"
 
 [build-system]
 requires = ["uv_build>=0.13.0,<0.14.0"]

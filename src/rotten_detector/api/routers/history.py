@@ -9,7 +9,17 @@ from rotten_detector.api.schemas.prediction import HistoryQuery, PredictionRead
 router = APIRouter()
 
 
-@router.get("/history", summary="История предсказаний от новых к старым")
+@router.get(
+    "/history",
+    summary="История предсказаний от новых к старым",
+    description=(
+        "Возвращает сохранённые предсказания. Можно ограничить страницу через "
+        "limit и offset и отфильтровать по product, например tomato."
+    ),
+    responses={
+        422: {"description": "Некорректные параметры limit, offset или product"}
+    },
+)
 def get_history(
     query: Annotated[HistoryQuery, Query()],
     repository: Annotated[PredictionRepository, Depends(get_prediction_repository)],
@@ -31,6 +41,10 @@ async def reject_delete_filters(request: Request) -> None:
     status_code=204,
     dependencies=[Depends(require_admin), Depends(reject_delete_filters)],
     summary="Очистить всю историю предсказаний (только для администратора)",
+    description=(
+        "Удаляет все записи истории. Нужен Bearer токен администратора. "
+        "Параметры и тело запроса передавать нельзя."
+    ),
     responses={
         400: {"description": "Для очистки передайте запрос без параметров и тела"},
         401: {"description": "Требуется авторизация"},

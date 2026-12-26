@@ -92,12 +92,15 @@ class FakePredictionRepository:
 
 
 def make_loaded_model(logits: torch.Tensor | None = None) -> LoadedModel:
+    # create a fake model with logits[0] = 12
     if logits is None:
         values = torch.zeros(len(CLASSES))
         values[0] = 12.0
         logits = values
+
     model = FixedLogitsModel(logits)
     model.eval()
+
     return LoadedModel(
         name="resnet18",
         model=model,
@@ -155,7 +158,7 @@ def client(
     monkeypatch.setenv("ADMIN_PASSWORD", "admin-secret")
     monkeypatch.setenv("VIEWER_USERNAME", "viewer")
     monkeypatch.setenv("VIEWER_PASSWORD", "viewer-secret")
-    monkeypatch.setenv("JWT_SECRET", "test-secret")
+    monkeypatch.setenv("JWT_SECRET", "test-secret" * 3)
     monkeypatch.setenv("JWT_EXPIRE_MINUTES", "5")
     initialize_settings.cache_clear()
 
@@ -164,8 +167,11 @@ def client(
 
     monkeypatch.setattr("rotten_detector.api.main.load_model", fake_load_model)
     app = create_app()
+
     app.dependency_overrides[get_prediction_repository] = lambda: fake_repository
+
     with TestClient(app) as test_client:
         yield test_client
+
     app.dependency_overrides.clear()
     initialize_settings.cache_clear()

@@ -4,6 +4,7 @@ from fastapi.testclient import TestClient
 
 ADMIN = ("admin", "admin-secret")
 VIEWER = ("viewer", "viewer-secret")
+JWT_SECRET = "test-secret" * 3
 
 
 def get_token(client: TestClient, login: str, password: str) -> str:
@@ -20,7 +21,7 @@ def headers(token: str) -> dict[str, str]:
 
 def test_token_for_admin(client: TestClient) -> None:
     token = get_token(client, *ADMIN)
-    claims = jwt.decode(token, "test-secret", algorithms=["HS256"])
+    claims = jwt.decode(token, JWT_SECRET, algorithms=["HS256"])
     assert claims["sub"] == "admin"
     assert claims["role"] == "admin"
     assert claims["exp"] > claims["iat"]
@@ -28,7 +29,7 @@ def test_token_for_admin(client: TestClient) -> None:
 
 def test_token_for_viewer(client: TestClient) -> None:
     token = get_token(client, *VIEWER)
-    claims = jwt.decode(token, "test-secret", algorithms=["HS256"])
+    claims = jwt.decode(token, JWT_SECRET, algorithms=["HS256"])
     assert claims["role"] == "viewer"
 
 
@@ -107,7 +108,7 @@ def test_tampered_token(client: TestClient) -> None:
 def test_expired_token(client: TestClient) -> None:
     expired = jwt.encode(
         {"sub": "admin", "role": "admin", "iat": 0, "exp": 0},
-        "test-secret",
+        JWT_SECRET,
         algorithm="HS256",
     )
     response = client.delete("/history", headers=headers(expired))
@@ -138,7 +139,7 @@ def test_forward_garbage_token(client: TestClient, image_bytes: bytes) -> None:
 def test_forward_expired_token(client: TestClient, image_bytes: bytes) -> None:
     expired = jwt.encode(
         {"sub": "admin", "role": "admin", "iat": 0, "exp": 0},
-        "test-secret",
+        JWT_SECRET,
         algorithm="HS256",
     )
     response = client.post(
@@ -152,7 +153,7 @@ def test_forward_expired_token(client: TestClient, image_bytes: bytes) -> None:
 def test_token_unknown_sub(client: TestClient) -> None:
     forged = jwt.encode(
         {"sub": "ghost", "role": "admin", "exp": 2**31},
-        "test-secret",
+        JWT_SECRET,
         algorithm="HS256",
     )
     response = client.delete("/history", headers=headers(forged))
@@ -162,7 +163,7 @@ def test_token_unknown_sub(client: TestClient) -> None:
 def test_token_role_mismatch(client: TestClient) -> None:
     forged = jwt.encode(
         {"sub": "admin", "role": "viewer", "exp": 2**31},
-        "test-secret",
+        JWT_SECRET,
         algorithm="HS256",
     )
     response = client.delete("/history", headers=headers(forged))

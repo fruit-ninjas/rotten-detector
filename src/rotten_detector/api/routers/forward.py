@@ -1,7 +1,7 @@
 import hashlib
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 from PIL import UnidentifiedImageError
 
 from rotten_detector.api.db.repository import PredictionRepository
@@ -21,13 +21,22 @@ router = APIRouter()
     response_model=PredictionRead,
     dependencies=[Depends(require_admin)],
     summary="Предсказание по изображению (только для администратора)",
+    description=(
+        "Принимает файл изображения и возвращает класс, уверенность и признак "
+        "ручной проверки. Нужен Bearer токен администратора. Если такое же фото "
+        "уже было, сервис возвращает сохранённый результат."
+    ),
     responses={
         401: {"description": "Требуется авторизация"},
         403: {"description": "Требуются права администратора"},
+        422: {"description": "Файл пустой, без имени или это не изображение"},
     },
 )
 async def forward(
-    file: UploadFile,
+    file: Annotated[
+        UploadFile,
+        File(description="Фото товара, например tomato.jpg"),
+    ],
     loaded: Annotated[LoadedModel, Depends(get_loaded_model)],
     repository: Annotated[PredictionRepository, Depends(get_prediction_repository)],
 ) -> PredictionRead:

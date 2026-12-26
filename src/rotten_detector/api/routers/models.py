@@ -11,7 +11,15 @@ from rotten_detector.api.schemas.model import ModelInfo, ModelsResponse
 router = APIRouter()
 
 
-@router.get("/models", response_model=ModelsResponse)
+@router.get(
+    "/models",
+    response_model=ModelsResponse,
+    summary="Список доступных моделей",
+    description=(
+        "Возвращает активную модель, устройство, список классов и файлы весов. "
+        "Поле loaded показывает, какая модель сейчас используется."
+    ),
+)
 def list_models(
     loaded: Annotated[LoadedModel, Depends(get_loaded_model)],
 ) -> ModelsResponse:

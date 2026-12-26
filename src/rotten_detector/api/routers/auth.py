@@ -1,5 +1,5 @@
 from fastapi import APIRouter, HTTPException, status
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field
 
 from rotten_detector.api import auth
 
@@ -7,11 +7,21 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 
 
 class TokenRequest(BaseModel):
-    login: str
-    password: str
+    model_config = ConfigDict(
+        json_schema_extra={"examples": [{"login": "admin", "password": "secret"}]}
+    )
+
+    login: str = Field(examples=["admin"])
+    password: str = Field(examples=["secret"])
 
 
 class TokenResponse(BaseModel):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [{"access_token": "jwt-token", "token_type": "bearer"}]
+        }
+    )
+
     access_token: str
     token_type: str = "bearer"
 
@@ -20,7 +30,14 @@ class TokenResponse(BaseModel):
     "/token",
     response_model=TokenResponse,
     summary="Получить JWT токен по логину и паролю",
-    responses={401: {"description": "Неверный логин или пароль"}},
+    description=(
+        "Принимает login и password из переменных окружения и возвращает JWT. "
+        "Токен администратора нужен для POST /forward и DELETE /history."
+    ),
+    responses={
+        401: {"description": "Неверный логин или пароль"},
+        422: {"description": "В теле запроса нет login или password"},
+    },
 )
 def issue_token(payload: TokenRequest) -> TokenResponse:
     user = auth.authenticate(payload.login, payload.password)
